@@ -1,0 +1,75 @@
+{
+  "id": "VS-006",
+  "name": "Open CORS Policy",
+  "severity": "high",
+  "cwe": "CWE-942",
+  "cwe_name": "Permissive Cross-domain Policy with Untrusted Domains",
+  "owasp": "A05:2021 Security Misconfiguration",
+  "description": "The application configures Cross-Origin Resource Sharing (CORS) to allow requests from any origin. This permits malicious websites to make authenticated requests to your API on behalf of your users, potentially stealing data or performing unauthorized actions.",
+  "impact": "Attackers can craft malicious web pages that make cross-origin requests to your API. If users visit these pages while authenticated, the attacker can read sensitive data, perform state-changing actions, or exfiltrate credentials — effectively bypassing the same-origin policy.",
+  "fix": "Configure CORS to allow only specific trusted origins. Use an allowlist of domains that legitimately need cross-origin access. Never use wildcard (*) origins in production, especially with credentials. For Express, pass an explicit origin array to cors(). For Django, set CORS_ALLOWED_ORIGINS to a list of trusted domains.",
+  "references": [
+    "https://cwe.mitre.org/data/definitions/942.html",
+    "https://owasp.org/www-project-web-security-testing-guide/latest/4-Web_Application_Security_Testing/11-Client-side_Testing/07-Testing_Cross_Origin_Resource_Sharing",
+    "https://developer.mozilla.org/en-US/docs/Web/HTTP/CORS"
+  ],
+  "patterns": [
+    {
+      "id": "VS-006-01",
+      "language": "javascript",
+      "description": "Access-Control-Allow-Origin header set to wildcard (*), allowing any domain to make cross-origin requests",
+      "match": {
+        "type": "regex",
+        "pattern": "Access-Control-Allow-Origin['\"]?\\s*[,:]\\s*['\"]\\*['\"]",
+        "flags": "i"
+      },
+      "exclude": {
+        "in_comment": true,
+        "line_patterns": [
+          "^\\s*//",
+          "^\\s*\\*",
+          "^\\s*#"
+        ]
+      },
+      "confidence": 0.9
+    },
+    {
+      "id": "VS-006-02",
+      "language": "javascript",
+      "description": "Express cors() middleware called with no arguments or with origin:true, permitting all origins",
+      "match": {
+        "type": "regex",
+        "pattern": "cors\\(\\s*\\)|cors\\(\\s*\\{[^}]*origin\\s*:\\s*true",
+        "flags": "i"
+      },
+      "exclude": {
+        "in_comment": true,
+        "line_patterns": [
+          "^\\s*//",
+          "^\\s*\\*",
+          "test\\.",
+          "spec\\.",
+          "\\.test\\."
+        ]
+      },
+      "confidence": 0.85
+    },
+    {
+      "id": "VS-006-03",
+      "language": "python",
+      "description": "Django CORS configuration set to allow all origins via CORS_ALLOW_ALL_ORIGINS or CORS_ORIGIN_ALLOW_ALL",
+      "match": {
+        "type": "regex",
+        "pattern": "CORS_(ALLOW_ALL_ORIGINS|ORIGIN_ALLOW_ALL)\\s*=\\s*True",
+        "flags": ""
+      },
+      "exclude": {
+        "in_comment": true,
+        "line_patterns": [
+          "^\\s*#"
+        ]
+      },
+      "confidence": 0.95
+    }
+  ]
+}

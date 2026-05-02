@@ -1,0 +1,74 @@
+{
+  "id": "VS-008",
+  "name": "Missing CSRF Protection",
+  "severity": "high",
+  "cwe": "CWE-352",
+  "cwe_name": "Cross-Site Request Forgery (CSRF)",
+  "owasp": "A01:2021 Broken Access Control",
+  "description": "The application lacks Cross-Site Request Forgery (CSRF) protection on state-changing endpoints. Without CSRF tokens, attackers can craft malicious pages that trick authenticated users into performing unintended actions such as changing passwords, transferring funds, or modifying account settings.",
+  "impact": "An attacker can create a hidden form or JavaScript on a malicious website that submits requests to your application. When an authenticated user visits the attacker's page, the browser automatically includes session cookies, causing the request to execute with the victim's privileges. This can lead to unauthorized fund transfers, account takeover, data modification, or privilege escalation.",
+  "fix": "Implement CSRF tokens on all state-changing endpoints (POST, PUT, DELETE, PATCH). For Express, use the csurf or csrf-csrf middleware. For Django, ensure CsrfViewMiddleware is enabled and never use @csrf_exempt on sensitive views. For SPAs, use the double-submit cookie pattern or synchronizer token pattern. Set SameSite=Strict or SameSite=Lax on session cookies as defense-in-depth.",
+  "references": [
+    "https://cwe.mitre.org/data/definitions/352.html",
+    "https://owasp.org/www-community/attacks/csrf",
+    "https://cheatsheetseries.owasp.org/cheatsheets/Cross-Site_Request_Forgery_Prevention_Cheat_Sheet.html"
+  ],
+  "patterns": [
+    {
+      "id": "VS-008-01",
+      "language": "javascript",
+      "description": "HTML form with POST method that does not include a CSRF token field, allowing cross-site form submissions",
+      "match": {
+        "type": "regex",
+        "pattern": "<form[^>]*method\\s*=\\s*['\"]post['\"][^>]*>(?:(?!csrf|_token|xsrf|authenticity_token)[\\s\\S])*?<\\/form>",
+        "flags": "i"
+      },
+      "exclude": {
+        "in_comment": true,
+        "line_patterns": [
+          "^\\s*//",
+          "^\\s*\\*",
+          "^\\s*<!--"
+        ]
+      },
+      "confidence": 0.7
+    },
+    {
+      "id": "VS-008-02",
+      "language": "python",
+      "description": "Django CSRF middleware disabled or bypassed via commenting out CsrfViewMiddleware or using @csrf_exempt decorator",
+      "match": {
+        "type": "regex",
+        "pattern": "#\\s*['\"]django\\.middleware\\.csrf\\.CsrfViewMiddleware['\"]|@csrf_exempt",
+        "flags": ""
+      },
+      "exclude": {
+        "in_comment": false,
+        "line_patterns": []
+      },
+      "confidence": 0.9
+    },
+    {
+      "id": "VS-008-03",
+      "language": "javascript",
+      "description": "Express POST/PUT/DELETE route handlers without CSRF middleware, allowing unauthenticated cross-origin state changes",
+      "match": {
+        "type": "regex",
+        "pattern": "app\\.(post|put|delete|patch)\\s*\\(\\s*['\"][^'\"]+['\"]\\s*,\\s*(async\\s+)?\\(?\\s*(req|request)\\s*,\\s*(res|response)",
+        "flags": "i"
+      },
+      "exclude": {
+        "in_comment": true,
+        "line_patterns": [
+          "^\\s*//",
+          "^\\s*\\*",
+          "csrf",
+          "csurf",
+          "csrfProtection",
+          "xsrf"
+        ]
+      },
+      "confidence": 0.65
+    }
+  ]
+}

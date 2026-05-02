@@ -1,0 +1,99 @@
+{
+  "id": "VS-004",
+  "name": "Command Injection",
+  "severity": "critical",
+  "cwe": "CWE-78",
+  "cwe_name": "Improper Neutralization of Special Elements used in an OS Command",
+  "owasp": "A03:2021 Injection",
+  "description": "Detects OS command execution functions called with string interpolation or concatenation of user-controlled input. Command injection allows attackers to execute arbitrary system commands on the host, leading to full server compromise.",
+  "impact": "Remote code execution on the server, data exfiltration, lateral movement, ransomware deployment, cryptocurrency mining, and full infrastructure compromise. One of the highest-impact vulnerability classes.",
+  "fix": "Avoid shell execution entirely when possible. Use language-native APIs (fs.readdir instead of ls, etc.). When shell execution is necessary, use execFile/execFileSync (not exec) with argument arrays, never shell interpolation. In Python, use subprocess with shell=False and pass arguments as a list.",
+  "references": [
+    "https://cwe.mitre.org/data/definitions/78.html",
+    "https://owasp.org/Top10/A03_2021-Injection/",
+    "https://cheatsheetseries.owasp.org/cheatsheets/OS_Command_Injection_Defense_Cheat_Sheet.html"
+  ],
+  "patterns": [
+    {
+      "id": "VS-004-01",
+      "language": "javascript",
+      "description": "child_process.exec() with template literal interpolation",
+      "match": {
+        "type": "regex",
+        "pattern": "exec\\s*\\(\\s*`[^`]*\\$\\{",
+        "flags": ""
+      },
+      "exclude": {
+        "in_comment": true,
+        "in_test_file": false,
+        "line_patterns": [
+          "eslint-disable",
+          "nosec",
+          "exec\\s*\\(\\s*`[^$`]*`"
+        ]
+      },
+      "confidence": 0.92
+    },
+    {
+      "id": "VS-004-02",
+      "language": "javascript",
+      "description": "child_process.spawn() or execSync() with shell: true option",
+      "match": {
+        "type": "regex",
+        "pattern": "(spawn|execSync|spawnSync)\\s*\\([^)]*shell\\s*:\\s*true",
+        "flags": ""
+      },
+      "exclude": {
+        "in_comment": true,
+        "in_test_file": false,
+        "line_patterns": [
+          "eslint-disable",
+          "nosec"
+        ]
+      },
+      "confidence": 0.85
+    },
+    {
+      "id": "VS-004-03",
+      "language": "python",
+      "description": "os.system() or os.popen() with f-string or .format() interpolation",
+      "match": {
+        "type": "regex",
+        "pattern": "os\\.(system|popen)\\s*\\(\\s*(f['\"]|['\"][^'\"]*\\.format\\()",
+        "flags": ""
+      },
+      "exclude": {
+        "in_comment": true,
+        "in_test_file": false,
+        "line_patterns": [
+          "shlex\\.quote",
+          "shlex\\.split",
+          "# nosec",
+          "# noqa"
+        ]
+      },
+      "confidence": 0.93
+    },
+    {
+      "id": "VS-004-04",
+      "language": "python",
+      "description": "subprocess call with shell=True (command injection risk)",
+      "match": {
+        "type": "regex",
+        "pattern": "subprocess\\.(call|run|Popen|check_output|check_call)\\s*\\([^)]*shell\\s*=\\s*True",
+        "flags": ""
+      },
+      "exclude": {
+        "in_comment": true,
+        "in_test_file": false,
+        "line_patterns": [
+          "shlex\\.quote",
+          "shlex\\.split",
+          "# nosec",
+          "# noqa"
+        ]
+      },
+      "confidence": 0.85
+    }
+  ]
+}

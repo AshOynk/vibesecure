@@ -1,0 +1,23 @@
+{
+  "name": "express",
+  "description": "Express.js web framework",
+  "security_patterns": {
+    "required_middleware": ["helmet", "cors", "csurf"],
+    "auth_patterns": ["passport", "express-jwt", "express-session"],
+    "rate_limiting": ["express-rate-limit", "express-slow-down"],
+    "validation": ["express-validator", "joi", "celebrate", "zod"]
+  },
+  "common_vulnerabilities": {
+    "no_helmet": "Missing helmet middleware — no security headers",
+    "open_cors": "cors() with no options allows all origins",
+    "no_csrf": "Missing CSRF protection on state-changing routes",
+    "raw_body": "Using req.body without validation",
+    "error_leak": "Sending error.stack or error.message in responses"
+  },
+  "safe_patterns": {
+    "parameterised_query": "db.query('SELECT ... WHERE id = ?', [req.params.id])",
+    "validated_input": "body('email').isEmail()",
+    "helmet_usage": "app.use(helmet())",
+    "rate_limited": "app.use('/api/login', rateLimiter, handler)"
+  }
+}

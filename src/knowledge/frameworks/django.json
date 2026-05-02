@@ -1,0 +1,24 @@
+{
+  "name": "django",
+  "description": "Django web framework",
+  "security_patterns": {
+    "csrf": "CSRF middleware enabled by default",
+    "sql": "ORM prevents SQL injection by default",
+    "xss": "Template auto-escaping enabled by default",
+    "auth": "django.contrib.auth built-in"
+  },
+  "common_vulnerabilities": {
+    "debug_true": "DEBUG = True in production settings",
+    "secret_hardcoded": "SECRET_KEY hardcoded instead of env var",
+    "csrf_exempt": "@csrf_exempt decorator disables CSRF",
+    "safe_filter": "{{ var|safe }} disables auto-escaping",
+    "raw_sql": "cursor.execute(f'SELECT {user_input}') — SQL injection",
+    "allowed_hosts_star": "ALLOWED_HOSTS = ['*']",
+    "cors_all": "CORS_ALLOW_ALL_ORIGINS = True"
+  },
+  "safe_patterns": {
+    "env_secret": "SECRET_KEY = os.environ.get('DJANGO_SECRET_KEY')",
+    "parameterised": "cursor.execute('SELECT ... WHERE id = %s', [user_id])",
+    "csrf_token": "{% csrf_token %} in forms"
+  }
+}

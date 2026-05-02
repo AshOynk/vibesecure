@@ -1,0 +1,116 @@
+{
+  "id": "VS-012",
+  "name": "Insecure Deserialization",
+  "severity": "medium",
+  "cwe": "CWE-502",
+  "cwe_name": "Deserialization of Untrusted Data",
+  "owasp": "A08:2021 Software and Data Integrity Failures",
+  "description": "Detects use of eval(), new Function(), pickle.loads(), and yaml.load() without SafeLoader. These functions deserialize or execute untrusted data, enabling arbitrary code execution if an attacker can influence the input.",
+  "impact": "Remote code execution through crafted serialized payloads, full server compromise via eval/Function injection, data exfiltration, and privilege escalation. Pickle and YAML deserialization attacks can instantiate arbitrary objects and execute system commands.",
+  "fix": "Replace eval() with JSON.parse() or a safe expression parser. Never use new Function() with user input. Replace pickle with JSON or MessagePack for untrusted data. Use yaml.safe_load() or pass Loader=SafeLoader to yaml.load().",
+  "references": [
+    "https://cwe.mitre.org/data/definitions/502.html",
+    "https://owasp.org/Top10/A08_2021-Software_and_Data_Integrity_Failures/",
+    "https://cheatsheetseries.owasp.org/cheatsheets/Deserialization_Cheat_Sheet.html"
+  ],
+  "patterns": [
+    {
+      "id": "VS-012-01",
+      "language": "javascript",
+      "description": "eval() with user-controlled or dynamic input",
+      "match": {
+        "type": "regex",
+        "pattern": "\\beval\\s*\\(\\s*(?!\\s*['\"`]\\s*\\buse strict\\b)(?:[^)]*(?:req\\.|input|data|body|param|query|args|user|payload|request|header))",
+        "flags": "i"
+      },
+      "exclude": {
+        "in_comment": true,
+        "line_patterns": [
+          "\\.test\\.",
+          "\\.spec\\.",
+          "__test__",
+          "__tests__",
+          "\\.mock\\.",
+          "jest\\.mock"
+        ]
+      },
+      "confidence": 0.85
+    },
+    {
+      "id": "VS-012-02",
+      "language": "javascript",
+      "description": "new Function() constructor used to compile dynamic code",
+      "match": {
+        "type": "regex",
+        "pattern": "new\\s+Function\\s*\\(",
+        "flags": ""
+      },
+      "exclude": {
+        "in_comment": true,
+        "line_patterns": [
+          "\\.test\\.",
+          "\\.spec\\.",
+          "__test__",
+          "__tests__",
+          "eslint",
+          "nonce",
+          "description\\s*:",
+          "message\\s*:",
+          "name\\s*:",
+          "title\\s*:",
+          "label\\s*:",
+          "text\\s*:",
+          "return\\s+['\"]",
+          "return\\s+import\\(",
+          "dynamicImport"
+        ]
+      },
+      "confidence": 0.80
+    },
+    {
+      "id": "VS-012-03",
+      "language": "python",
+      "description": "pickle.loads() or pickle.load() with potentially untrusted data",
+      "match": {
+        "type": "regex",
+        "pattern": "\\bpickle\\.(loads?|Unpickler)\\s*\\(",
+        "flags": ""
+      },
+      "exclude": {
+        "in_comment": true,
+        "line_patterns": [
+          "\\.test",
+          "test_",
+          "_test\\.",
+          "trusted",
+          "hmac\\.compare",
+          "signature"
+        ]
+      },
+      "confidence": 0.85
+    },
+    {
+      "id": "VS-012-04",
+      "language": "python",
+      "description": "yaml.load() without SafeLoader (yaml.safe_load is OK)",
+      "match": {
+        "type": "regex",
+        "pattern": "\\byaml\\.load\\s*\\([^)]*\\)",
+        "flags": ""
+      },
+      "exclude": {
+        "in_comment": true,
+        "line_patterns": [
+          "safe_load",
+          "SafeLoader",
+          "Loader\\s*=\\s*yaml\\.SafeLoader",
+          "Loader\\s*=\\s*SafeLoader",
+          "yaml\\.safe_load",
+          "BaseLoader",
+          "Loader\\s*=\\s*yaml\\.BaseLoader"
+        ]
+      },
+      "confidence": 0.85
+    }
+  ]
+}

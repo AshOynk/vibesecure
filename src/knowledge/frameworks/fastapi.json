@@ -1,0 +1,22 @@
+{
+  "name": "fastapi",
+  "description": "FastAPI async web framework",
+  "security_patterns": {
+    "csrf": "No CSRF by default — API-first, relies on token auth",
+    "validation": "Pydantic validates request bodies automatically",
+    "sql": "Commonly paired with SQLAlchemy or Tortoise ORM",
+    "auth": "OAuth2PasswordBearer / HTTPBearer built-in"
+  },
+  "common_vulnerabilities": {
+    "no_auth": "Endpoints without Depends(get_current_user)",
+    "cors_all": "CORSMiddleware(allow_origins=['*'])",
+    "raw_sql": "f-string SQL in async database queries",
+    "debug_docs": "Swagger /docs exposed in production",
+    "secret_hardcoded": "SECRET_KEY = 'hardcoded' instead of env"
+  },
+  "safe_patterns": {
+    "dependency_auth": "Depends(get_current_user) on protected routes",
+    "pydantic_validation": "Request body type-checked by Pydantic model",
+    "env_secret": "settings.secret_key from pydantic-settings"
+  }
+}

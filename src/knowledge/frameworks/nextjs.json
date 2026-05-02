@@ -1,0 +1,26 @@
+{
+  "name": "nextjs",
+  "description": "Next.js React framework",
+  "security_patterns": {
+    "server_components": "Server components can safely access secrets",
+    "client_components": "Client components must not contain secrets",
+    "api_routes": "pages/api/ and app/api/ are server-side",
+    "middleware": "middleware.ts runs on the edge"
+  },
+  "common_vulnerabilities": {
+    "client_secret": "NEXT_PUBLIC_ env vars with secret/key/token values",
+    "no_auth_api": "API routes without authentication checks",
+    "sql_injection": "Template literals in Prisma raw queries",
+    "xss": "dangerouslySetInnerHTML with unsanitised user content",
+    "csrf": "API routes accepting POST without CSRF verification"
+  },
+  "safe_patterns": {
+    "server_only": "import 'server-only' prevents client import",
+    "auth_check": "getServerSession() / auth() at top of API route",
+    "prisma_parameterised": "prisma.$queryRaw`SELECT ... WHERE id = ${id}`"
+  },
+  "env_var_rules": {
+    "NEXT_PUBLIC_prefix": "Exposed to browser — never put secrets here",
+    "server_only_vars": "DATABASE_URL, API_SECRET etc. should NOT have NEXT_PUBLIC_"
+  }
+}

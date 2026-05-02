@@ -1,0 +1,120 @@
+{
+  "id": "VS-009",
+  "name": "Weak Cryptographic Algorithms",
+  "severity": "high",
+  "cwe": "CWE-327",
+  "cwe_name": "Use of a Broken or Risky Cryptographic Algorithm",
+  "owasp": "A02:2021 Cryptographic Failures",
+  "description": "The application uses weak or broken cryptographic algorithms for security-sensitive operations. MD5 and SHA-1 are cryptographically broken and must not be used for password hashing, integrity verification, or digital signatures. Math.random() is not cryptographically secure and must not be used to generate tokens, secrets, or identifiers. Hardcoded IVs and salts eliminate the randomness that these values are designed to provide.",
+  "impact": "MD5 hashes can be reversed via rainbow tables in seconds. SHA-1 has known collision attacks. Math.random() output is predictable and can be reconstructed by an attacker who observes a few values, allowing them to forge session tokens or API keys. Hardcoded IVs make encrypted data vulnerable to pattern analysis, and hardcoded salts make password hashes trivially crackable with precomputed tables.",
+  "fix": "For password hashing, use bcrypt, scrypt, or Argon2 — never MD5 or SHA-1. For tokens and secrets, use crypto.randomBytes() in Node.js or secrets.token_hex() in Python. For encryption, generate random IVs with crypto.randomBytes(16) for each encryption operation. Never hardcode salts — generate them per-password using crypto.randomBytes(). For integrity checks where collision resistance matters, use SHA-256 or SHA-3.",
+  "references": [
+    "https://cwe.mitre.org/data/definitions/327.html",
+    "https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html",
+    "https://cheatsheetseries.owasp.org/cheatsheets/Cryptographic_Storage_Cheat_Sheet.html"
+  ],
+  "patterns": [
+    {
+      "id": "VS-009-01",
+      "language": "javascript",
+      "description": "Node.js createHash() using MD5 or SHA-1, which are cryptographically broken and unsuitable for password hashing or security operations",
+      "match": {
+        "type": "regex",
+        "pattern": "createHash\\s*\\(\\s*['\"](?:md5|sha-?1)['\"]\\s*\\)",
+        "flags": "i"
+      },
+      "exclude": {
+        "in_comment": true,
+        "line_patterns": [
+          "^\\s*//",
+          "^\\s*\\*",
+          "checksum",
+          "etag",
+          "cache",
+          "fingerprint",
+          "duplicate",
+          "content.?hash",
+          "file.?hash",
+          "integrity",
+          "hashCode",
+          "hash.?key",
+          "similarity",
+          "dedup",
+          "normalize"
+        ]
+      },
+      "confidence": 0.85
+    },
+    {
+      "id": "VS-009-02",
+      "language": "javascript",
+      "description": "Math.random() used to generate tokens, secrets, session IDs, or other security-sensitive values — output is predictable and not cryptographically secure",
+      "match": {
+        "type": "regex",
+        "pattern": "Math\\.random\\(\\).*(?:token|secret|session[_-]?id|\\bkey\\b|nonce|salt|password|uuid|\\bid\\b|auth|csrf)",
+        "flags": "i"
+      },
+      "exclude": {
+        "in_comment": true,
+        "line_patterns": [
+          "^\\s*//",
+          "^\\s*\\*",
+          "test",
+          "mock",
+          "sample",
+          "example",
+          "demo"
+        ]
+      },
+      "confidence": 0.85
+    },
+    {
+      "id": "VS-009-03",
+      "language": "python",
+      "description": "Python hashlib using MD5 or SHA-1 for password hashing or security operations — both algorithms are cryptographically broken",
+      "match": {
+        "type": "regex",
+        "pattern": "hashlib\\.(?:md5|sha1)\\s*\\(",
+        "flags": ""
+      },
+      "exclude": {
+        "in_comment": true,
+        "line_patterns": [
+          "^\\s*#",
+          "checksum",
+          "etag",
+          "cache",
+          "fingerprint",
+          "duplicate",
+          "content.?hash",
+          "file.?hash",
+          "integrity"
+        ]
+      },
+      "confidence": 0.85
+    },
+    {
+      "id": "VS-009-04",
+      "language": "all",
+      "description": "Hardcoded initialization vector (IV) or salt value in cryptographic operations, eliminating the randomness these values are designed to provide",
+      "match": {
+        "type": "regex",
+        "pattern": "(?:iv|salt|nonce)\\s*[:=]\\s*(?:['\"][0-9a-fA-F]{16,}['\"]|Buffer\\.from\\s*\\(\\s*['\"][^'\"]+['\"]|b['\"][^'\"]{8,}['\"]|bytes\\s*\\(\\s*['\"])",
+        "flags": "i"
+      },
+      "exclude": {
+        "in_comment": true,
+        "line_patterns": [
+          "^\\s*//",
+          "^\\s*\\*",
+          "^\\s*#",
+          "test",
+          "mock",
+          "example",
+          "spec\\."
+        ]
+      },
+      "confidence": 0.8
+    }
+  ]
+}

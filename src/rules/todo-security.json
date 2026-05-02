@@ -1,0 +1,70 @@
+{
+  "id": "VS-017",
+  "name": "Security TODO Comments",
+  "severity": "low",
+  "cwe": "CWE-546",
+  "cwe_name": "Suspicious Comment",
+  "owasp": "A04:2021 Insecure Design",
+  "description": "TODO, FIXME, HACK, or XXX comments reference security-sensitive functionality. These comments often indicate incomplete security implementations, temporary workarounds, or known vulnerabilities that have not been addressed.",
+  "impact": "Unresolved security TODOs indicate gaps in security controls. Attackers who gain access to source code can use these comments as a roadmap to find exploitable weaknesses. Temporary workarounds left in production may bypass critical security checks.",
+  "fix": "Resolve all security-related TODO and FIXME comments before deploying to production. Track them as security issues in your issue tracker with appropriate priority. Remove temporary workarounds and replace them with proper implementations. Set up CI checks to flag security TODOs.",
+  "references": [
+    "https://cwe.mitre.org/data/definitions/546.html",
+    "https://owasp.org/Top10/A04_2021-Insecure_Design/"
+  ],
+  "patterns": [
+    {
+      "id": "VS-017-01",
+      "language": "all",
+      "description": "TODO/FIXME/HACK/XXX comment mentioning security, auth, password, encryption, sanitization, validation, CSRF, XSS, or injection",
+      "match": {
+        "type": "regex",
+        "pattern": "(?:\\/\\/|#|\\*|--|%)\\s*(?:TODO|FIXME|HACK|XXX)\\b.*(?:security|auth(?:entication|orization)?|password|encrypt(?:ion)?|sanitiz|validat|csrf|xss|injection)",
+        "flags": "i"
+      },
+      "exclude": {
+        "in_comment": false,
+        "line_patterns": [
+          "DONE",
+          "RESOLVED",
+          "COMPLETED"
+        ]
+      },
+      "confidence": 0.7
+    },
+    {
+      "id": "VS-017-02",
+      "language": "all",
+      "description": "Comment mentioning temporary, workaround, or remove-before-prod near security-related code",
+      "match": {
+        "type": "regex",
+        "pattern": "(?:\\/\\/|#|\\*|--|%).*(?:temporary|workaround|remove before prod|remove in prod|not for production|disable[d]? for now).*(?:security|auth|password|token|encrypt|validat|sanitiz|csrf|permission|access.?control)",
+        "flags": "i"
+      },
+      "exclude": {
+        "in_comment": false,
+        "line_patterns": [
+          "DONE",
+          "RESOLVED",
+          "COMPLETED"
+        ]
+      },
+      "confidence": 0.7
+    },
+    {
+      "id": "VS-017-03",
+      "language": "all",
+      "description": "Disabled security check via linter/type suppression comment (eslint-disable, noqa, type: ignore) for security rules",
+      "match": {
+        "type": "regex",
+        "pattern": "(?:eslint-disable(?:-next-line)?\\s+(?:no-)?(?:security|xss|injection|unsafe|eval|innerHTML)|#\\s*noqa.*(?:S[0-9]{3}|security|injection|eval)|#\\s*type:\\s*ignore.*(?:security|auth|safe))",
+        "flags": "i"
+      },
+      "exclude": {
+        "in_comment": false,
+        "line_patterns": []
+      },
+      "confidence": 0.7
+    }
+  ]
+}

@@ -1,0 +1,99 @@
+{
+  "id": "VS-007",
+  "name": "Debug Information Exposure",
+  "severity": "high",
+  "cwe": "CWE-489",
+  "cwe_name": "Active Debug Code",
+  "owasp": "A05:2021 Security Misconfiguration",
+  "description": "The application exposes debug information, stack traces, or detailed error messages to end users. Debug modes and verbose error responses reveal internal application structure, file paths, dependency versions, and database schemas that attackers use to plan targeted exploits.",
+  "impact": "Exposed debug information gives attackers a detailed map of your application internals. Stack traces reveal file paths, framework versions, and code structure. Full error objects may leak database connection strings, API keys, or internal IP addresses. Source maps in production allow attackers to read your original source code.",
+  "fix": "Disable debug mode in production environments. Never send raw error objects, stack traces, or internal error messages to clients — return generic error messages instead. Use structured logging to capture detailed errors server-side only. Remove or disable source maps in production builds. Implement a global error handler that sanitizes all error responses.",
+  "references": [
+    "https://cwe.mitre.org/data/definitions/489.html",
+    "https://owasp.org/www-project-web-security-testing-guide/latest/4-Web_Application_Security_Testing/08-Testing_for_Error_Handling/01-Testing_For_Improper_Error_Handling",
+    "https://cheatsheetseries.owasp.org/cheatsheets/Error_Handling_Cheat_Sheet.html"
+  ],
+  "patterns": [
+    {
+      "id": "VS-007-01",
+      "language": "python",
+      "description": "Django DEBUG mode enabled, exposing detailed error pages with stack traces, settings, and SQL queries to any user",
+      "match": {
+        "type": "regex",
+        "pattern": "^\\s*DEBUG\\s*=\\s*True",
+        "flags": ""
+      },
+      "exclude": {
+        "in_comment": true,
+        "line_patterns": [
+          "^\\s*#",
+          "test",
+          "local",
+          "dev"
+        ]
+      },
+      "confidence": 0.85
+    },
+    {
+      "id": "VS-007-02",
+      "language": "javascript",
+      "description": "Stack traces or raw error messages sent directly in HTTP error responses, leaking internal details to clients",
+      "match": {
+        "type": "regex",
+        "pattern": "res\\.(status\\(5\\d{2}\\)|sendStatus\\(5\\d{2}\\))\\.(send|json)\\(\\s*(err|error|e)\\s*\\)|res\\.(send|json)\\(\\s*\\{[^}]*error\\s*:\\s*(err|error|e)\\.(message|stack|toString\\(\\))",
+        "flags": "i"
+      },
+      "exclude": {
+        "in_comment": true,
+        "line_patterns": [
+          "^\\s*//",
+          "^\\s*\\*"
+        ]
+      },
+      "confidence": 0.8
+    },
+    {
+      "id": "VS-007-03",
+      "language": "all",
+      "description": "Full error objects returned to clients in response bodies, potentially exposing stack traces, internal paths, and sensitive data",
+      "match": {
+        "type": "regex",
+        "pattern": "(response|res)\\.(json|send|write)\\(\\s*\\{[^}]*(stack|stackTrace|trace|innerException)\\s*:|(response|res)\\.(json|send|write)\\(.*JSON\\.stringify\\(\\s*(err|error|exception)\\s*\\)",
+        "flags": "i"
+      },
+      "exclude": {
+        "in_comment": true,
+        "line_patterns": [
+          "^\\s*//",
+          "^\\s*\\*",
+          "^\\s*#",
+          "logger",
+          "log\\.",
+          "console\\."
+        ]
+      },
+      "confidence": 0.8
+    },
+    {
+      "id": "VS-007-04",
+      "language": "javascript",
+      "description": "Source maps enabled in production webpack or vite configuration, allowing attackers to reconstruct original source code",
+      "match": {
+        "type": "regex",
+        "pattern": "devtool\\s*:\\s*['\"](?:inline-|hidden-|eval-)?(?:cheap-(?:module-)?)?source-map['\"]|sourcemap\\s*:\\s*true|build\\s*:\\s*\\{[^}]*sourcemap\\s*:\\s*true",
+        "flags": "i"
+      },
+      "exclude": {
+        "in_comment": true,
+        "line_patterns": [
+          "^\\s*//",
+          "^\\s*\\*",
+          "development",
+          "dev\\.",
+          "\\.dev\\."
+        ]
+      },
+      "confidence": 0.75
+    }
+  ]
+}

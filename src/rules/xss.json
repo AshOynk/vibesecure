@@ -1,0 +1,114 @@
+{
+  "id": "VS-003",
+  "name": "Cross-Site Scripting (XSS)",
+  "severity": "critical",
+  "cwe": "CWE-79",
+  "cwe_name": "Improper Neutralization of Input During Web Page Generation",
+  "owasp": "A03:2021 Injection",
+  "description": "Detects patterns where unsanitized data is inserted into the DOM or rendered as raw HTML. XSS vulnerabilities allow attackers to execute arbitrary JavaScript in victim browsers, leading to session hijacking, credential theft, and defacement.",
+  "impact": "Session hijacking via cookie theft, keylogging, phishing via DOM manipulation, cryptocurrency mining, worm propagation, and complete account takeover when combined with CSRF weaknesses.",
+  "fix": "Use framework-provided auto-escaping (React JSX, Angular templates). When raw HTML is unavoidable, sanitize with DOMPurify or equivalent server-side library. Never pass user-controlled data to innerHTML, dangerouslySetInnerHTML, or document.write without sanitization.",
+  "references": [
+    "https://cwe.mitre.org/data/definitions/79.html",
+    "https://owasp.org/Top10/A03_2021-Injection/",
+    "https://cheatsheetseries.owasp.org/cheatsheets/Cross_Site_Scripting_Prevention_Cheat_Sheet.html",
+    "https://cheatsheetseries.owasp.org/cheatsheets/DOM_based_XSS_Prevention_Cheat_Sheet.html"
+  ],
+  "patterns": [
+    {
+      "id": "VS-003-01",
+      "language": "javascript",
+      "description": "Direct innerHTML assignment (DOM-based XSS sink)",
+      "match": {
+        "type": "regex",
+        "pattern": "\\.innerHTML\\s*=\\s*[^;]",
+        "flags": ""
+      },
+      "exclude": {
+        "in_comment": true,
+        "in_test_file": false,
+        "line_patterns": [
+          "DOMPurify",
+          "sanitize",
+          "\\bxss\\b",
+          "\\bescape[dHtml]*\\(",
+          "\\bencode[dHtml]*\\(",
+          "purify",
+          "innerHTML\\s*=\\s*['\"]['\"]",
+          "innerHTML\\s*=\\s*['\"]\\s*['\"]",
+          "innerHTML\\s*=\\s*['\"]<"
+        ]
+      },
+      "confidence": 0.85
+    },
+    {
+      "id": "VS-003-02",
+      "language": "javascript",
+      "description": "React dangerouslySetInnerHTML with potentially unsanitized content",
+      "match": {
+        "type": "regex",
+        "pattern": "dangerouslySetInnerHTML\\s*=\\s*\\{\\{\\s*__html\\s*:",
+        "flags": ""
+      },
+      "exclude": {
+        "in_comment": true,
+        "in_test_file": false,
+        "line_patterns": [
+          "DOMPurify",
+          "sanitize",
+          "\\bxss\\b",
+          "\\bescape[dHtml]*\\(",
+          "\\bencode[dHtml]*\\(",
+          "purify"
+        ]
+      },
+      "confidence": 0.85
+    },
+    {
+      "id": "VS-003-03",
+      "language": "javascript",
+      "description": "document.write() with variable interpolation (DOM-based XSS sink)",
+      "match": {
+        "type": "regex",
+        "pattern": "document\\.write(ln)?\\s*\\([^)]*[\\+`$]",
+        "flags": ""
+      },
+      "exclude": {
+        "in_comment": true,
+        "in_test_file": false,
+        "line_patterns": [
+          "DOMPurify",
+          "sanitize",
+          "\\bxss\\b",
+          "\\bescape[dHtml]*\\(",
+          "\\bencode[dHtml]*\\("
+        ]
+      },
+      "confidence": 0.88
+    },
+    {
+      "id": "VS-003-04",
+      "language": "python",
+      "description": "Jinja2 |safe filter or Markup() wrapping potentially untrusted content",
+      "match": {
+        "type": "regex",
+        "pattern": "(\\|\\s*safe\\b|Markup\\s*\\([^)]*[a-zA-Z_])",
+        "flags": ""
+      },
+      "exclude": {
+        "in_comment": true,
+        "in_test_file": false,
+        "line_patterns": [
+          "sanitize",
+          "\\bxss\\b",
+          "\\bescape\\(",
+          "bleach",
+          "clean\\(",
+          "# nosec",
+          "# noqa"
+        ]
+      },
+      "confidence": 0.80
+    }
+  ]
+}

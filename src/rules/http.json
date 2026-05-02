@@ -1,0 +1,93 @@
+{
+  "id": "VS-015",
+  "name": "Insecure HTTP",
+  "severity": "medium",
+  "cwe": "CWE-319",
+  "cwe_name": "Cleartext Transmission of Sensitive Information",
+  "owasp": "A02:2021 Cryptographic Failures",
+  "description": "Detects use of plaintext HTTP for API calls, disabled SSL/TLS certificate verification, and missing HTTPS redirect enforcement. Data transmitted over HTTP is visible to any network observer, and disabled certificate verification enables man-in-the-middle attacks.",
+  "impact": "Exposure of credentials, tokens, personal data, and API keys to network eavesdroppers. Man-in-the-middle attacks allowing response tampering and credential theft. Session hijacking through unencrypted cookie transmission.",
+  "fix": "Use HTTPS for all external API calls and resource URLs. Never disable SSL certificate verification in production. Enforce HTTPS redirects at the application or reverse proxy level. Use HSTS headers to prevent protocol downgrade attacks.",
+  "references": [
+    "https://cwe.mitre.org/data/definitions/319.html",
+    "https://owasp.org/Top10/A02_2021-Cryptographic_Failures/",
+    "https://cheatsheetseries.owasp.org/cheatsheets/HTTP_Strict_Transport_Security_Cheat_Sheet.html"
+  ],
+  "patterns": [
+    {
+      "id": "VS-015-01",
+      "language": "all",
+      "description": "Plaintext HTTP URL used in API calls (fetch, axios, requests, http.get)",
+      "match": {
+        "type": "regex",
+        "pattern": "(?:fetch|axios|requests?|http\\.get|http\\.post|urllib|got|superagent|ky|needle|node-fetch)\\s*(?:\\.|\\()\\s*['\"`]http://(?!(?:localhost|127\\.0\\.0\\.1|0\\.0\\.0\\.0|\\[::1\\]|example\\.com|schemas|www\\.w3\\.org))",
+        "flags": "i"
+      },
+      "exclude": {
+        "in_comment": true,
+        "line_patterns": [
+          "localhost",
+          "127\\.0\\.0\\.1",
+          "0\\.0\\.0\\.0",
+          "\\[::1\\]",
+          "example\\.com",
+          "http://schemas",
+          "http://www\\.w3\\.org",
+          "http://xml",
+          "http://xmlns",
+          "\\.test\\.",
+          "\\.spec\\.",
+          "__test__"
+        ]
+      },
+      "confidence": 0.80
+    },
+    {
+      "id": "VS-015-02",
+      "language": "all",
+      "description": "SSL/TLS certificate verification disabled",
+      "match": {
+        "type": "regex",
+        "pattern": "(?:rejectUnauthorized\\s*:\\s*false|verify\\s*=\\s*False|NODE_TLS_REJECT_UNAUTHORIZED\\s*=\\s*['\"]?0|CURLOPT_SSL_VERIFYPEER\\s*=>\\s*false|ssl_verify\\s*=\\s*False|InsecureSkipVerify\\s*:\\s*true)",
+        "flags": ""
+      },
+      "exclude": {
+        "in_comment": true,
+        "line_patterns": [
+          "localhost",
+          "127\\.0\\.0\\.1",
+          "development",
+          "\\bdev\\b",
+          "\\.test\\.",
+          "\\.spec\\.",
+          "__test__",
+          "self[_-]?signed"
+        ]
+      },
+      "confidence": 0.85
+    },
+    {
+      "id": "VS-015-03",
+      "language": "javascript",
+      "description": "HTTP server created without TLS in production-like configuration",
+      "match": {
+        "type": "regex",
+        "pattern": "http\\.createServer\\s*\\(\\s*app\\s*\\)",
+        "flags": ""
+      },
+      "exclude": {
+        "in_comment": true,
+        "line_patterns": [
+          "https",
+          "ssl",
+          "tls",
+          "development",
+          "\\bdev\\b",
+          "localhost",
+          "test"
+        ]
+      },
+      "confidence": 0.60
+    }
+  ]
+}

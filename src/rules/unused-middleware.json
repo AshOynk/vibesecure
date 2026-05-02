@@ -1,0 +1,117 @@
+{
+  "id": "VS-018",
+  "name": "Unused Security Middleware",
+  "severity": "low",
+  "cwe": "CWE-1164",
+  "cwe_name": "Irrelevant Code",
+  "owasp": "A05:2021 Security Misconfiguration",
+  "description": "A security middleware package (helmet, cors, csurf, express-rate-limit) is imported but never applied to the application. Importing without using means the security protection it provides is not active, giving a false sense of security.",
+  "impact": "Security middleware that is imported but never mounted provides zero protection. Developers may assume the application is protected (e.g., by helmet headers or rate limiting) when it is not. This leads to missing HTTP security headers, unprotected CORS policies, absent CSRF defenses, or no rate limiting against brute-force attacks.",
+  "fix": "Ensure all imported security middleware is actually mounted on the application (e.g., app.use(helmet()), app.use(cors()), app.use(rateLimit({...}))). If the middleware is intentionally not used, remove the import to avoid confusion. Consider using a startup self-test that verifies critical middleware is active.",
+  "references": [
+    "https://cwe.mitre.org/data/definitions/1164.html",
+    "https://owasp.org/Top10/A05_2021-Security_Misconfiguration/"
+  ],
+  "patterns": [
+    {
+      "id": "VS-018-01",
+      "language": "javascript",
+      "description": "helmet is imported/required but never used as middleware with app.use()",
+      "match": {
+        "type": "regex",
+        "pattern": "(?:import\\s+helmet|require\\s*\\(\\s*['\"]helmet['\"]\\s*\\))",
+        "flags": "i"
+      },
+      "exclude": {
+        "in_comment": false,
+        "line_patterns": [
+          "app\\.use\\(\\s*helmet",
+          "server\\.use\\(\\s*helmet",
+          "router\\.use\\(\\s*helmet",
+          "\\.use\\(\\s*helmet"
+        ]
+      },
+      "file_must_not_contain": [
+        "app\\.use\\(\\s*helmet",
+        "server\\.use\\(\\s*helmet",
+        "\\.use\\(\\s*helmet\\s*\\("
+      ],
+      "confidence": 0.7
+    },
+    {
+      "id": "VS-018-02",
+      "language": "javascript",
+      "description": "cors is imported/required but never used as middleware with app.use()",
+      "match": {
+        "type": "regex",
+        "pattern": "(?:import\\s+cors|require\\s*\\(\\s*['\"]cors['\"]\\s*\\))",
+        "flags": "i"
+      },
+      "exclude": {
+        "in_comment": false,
+        "line_patterns": [
+          "app\\.use\\(\\s*cors",
+          "server\\.use\\(\\s*cors",
+          "router\\.use\\(\\s*cors",
+          "\\.use\\(\\s*cors"
+        ]
+      },
+      "file_must_not_contain": [
+        "app\\.use\\(\\s*cors",
+        "server\\.use\\(\\s*cors",
+        "\\.use\\(\\s*cors\\s*\\("
+      ],
+      "confidence": 0.7
+    },
+    {
+      "id": "VS-018-03",
+      "language": "javascript",
+      "description": "csurf/csrf protection imported/required but never used as middleware",
+      "match": {
+        "type": "regex",
+        "pattern": "(?:import\\s+(?:csurf|csrf)|require\\s*\\(\\s*['\"](?:csurf|csrf)['\"]\\s*\\))",
+        "flags": "i"
+      },
+      "exclude": {
+        "in_comment": false,
+        "line_patterns": [
+          "app\\.use\\(\\s*(?:csurf|csrf)",
+          "server\\.use\\(\\s*(?:csurf|csrf)",
+          "router\\.use\\(\\s*(?:csurf|csrf)",
+          "\\.use\\(\\s*(?:csurf|csrf)"
+        ]
+      },
+      "file_must_not_contain": [
+        "app\\.use\\(\\s*(?:csurf|csrf)",
+        "server\\.use\\(\\s*(?:csurf|csrf)",
+        "\\.use\\(\\s*(?:csurf|csrf)\\s*\\("
+      ],
+      "confidence": 0.7
+    },
+    {
+      "id": "VS-018-04",
+      "language": "javascript",
+      "description": "express-rate-limit imported/required but never used as middleware",
+      "match": {
+        "type": "regex",
+        "pattern": "(?:import\\s+(?:rateLimit|rateLimiter|limiter)|require\\s*\\(\\s*['\"]express-rate-limit['\"]\\s*\\))",
+        "flags": "i"
+      },
+      "exclude": {
+        "in_comment": false,
+        "line_patterns": [
+          "app\\.use\\(.*(?:rateLimit|rateLimiter|limiter)",
+          "server\\.use\\(.*(?:rateLimit|rateLimiter|limiter)",
+          "router\\.use\\(.*(?:rateLimit|rateLimiter|limiter)",
+          "\\.use\\(.*(?:rateLimit|rateLimiter|limiter)"
+        ]
+      },
+      "file_must_not_contain": [
+        "app\\.use\\(.*(?:rateLimit|rateLimiter|limiter)",
+        "server\\.use\\(.*(?:rateLimit|rateLimiter|limiter)",
+        "\\.use\\(.*limiter"
+      ],
+      "confidence": 0.7
+    }
+  ]
+}

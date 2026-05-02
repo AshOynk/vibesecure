@@ -1,0 +1,85 @@
+{
+  "id": "VS-016",
+  "name": "Sensitive Data in Logs",
+  "severity": "low",
+  "cwe": "CWE-532",
+  "cwe_name": "Insertion of Sensitive Information into Log File",
+  "owasp": "A09:2021 Security Logging and Monitoring Failures",
+  "description": "Sensitive data such as passwords, tokens, secrets, or API keys is being written to logs. Log files are often stored in plaintext and may be accessible to unauthorized parties, leading to credential exposure.",
+  "impact": "Credentials, tokens, or secrets written to logs can be harvested by anyone with access to log storage, monitoring dashboards, or log aggregation services. This can lead to account takeover, privilege escalation, or unauthorized API access.",
+  "fix": "Never log sensitive values directly. Mask or redact credentials before logging (e.g., replace all but the last 4 characters with asterisks). Use structured logging libraries that support field-level redaction. Audit log output regularly for leaked secrets.",
+  "references": [
+    "https://cwe.mitre.org/data/definitions/532.html",
+    "https://owasp.org/Top10/A09_2021-Security_Logging_and_Monitoring_Failures/"
+  ],
+  "patterns": [
+    {
+      "id": "VS-016-01",
+      "language": "javascript",
+      "description": "console.log with password, token, secret, or API key variables",
+      "match": {
+        "type": "regex",
+        "pattern": "console\\.log\\(.*(?:(?:req\\.|res\\.|user\\.|data\\.|body\\.|params\\.|config\\.)(?:password|token|secret|apiKey|api_key|credentials)|,\\s*(?:password|token|secret|apiKey|api_key|credentials)\\b)",
+        "flags": "i"
+      },
+      "exclude": {
+        "in_comment": false,
+        "in_test_file": true,
+        "line_patterns": [
+          "\\*{3,}",
+          "\\[REDACTED\\]",
+          "\\[MASKED\\]",
+          "redact",
+          "mask(?:ed)?\\(",
+          "x{4,}"
+        ]
+      },
+      "confidence": 0.7
+    },
+    {
+      "id": "VS-016-02",
+      "language": "python",
+      "description": "print() or logging call with password, token, secret, or credential variables",
+      "match": {
+        "type": "regex",
+        "pattern": "(?:print|logging\\.(?:debug|info|warning|error|critical))\\(.*(?:password|token|secret|api_key|apikey|credentials)",
+        "flags": "i"
+      },
+      "exclude": {
+        "in_comment": false,
+        "in_test_file": true,
+        "line_patterns": [
+          "\\*{3,}",
+          "\\[REDACTED\\]",
+          "\\[MASKED\\]",
+          "redact",
+          "mask(?:ed)?\\(",
+          "x{4,}"
+        ]
+      },
+      "confidence": 0.7
+    },
+    {
+      "id": "VS-016-03",
+      "language": "all",
+      "description": "Logging full request headers or authorization headers",
+      "match": {
+        "type": "regex",
+        "pattern": "(?:console\\.log|print|logging\\.|logger\\.|log\\.).*(?:req(?:uest)?\\.headers|headers\\[.?authorization|headers\\[.?cookie|headers\\[.?x-api-key)",
+        "flags": "i"
+      },
+      "exclude": {
+        "in_comment": false,
+        "in_test_file": true,
+        "line_patterns": [
+          "\\[REDACTED\\]",
+          "\\[MASKED\\]",
+          "redact",
+          "omit\\(",
+          "delete.*authorization"
+        ]
+      },
+      "confidence": 0.7
+    }
+  ]
+}

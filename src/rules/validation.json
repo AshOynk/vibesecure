@@ -1,0 +1,124 @@
+{
+  "id": "VS-014",
+  "name": "Missing Input Validation",
+  "severity": "medium",
+  "cwe": "CWE-20",
+  "cwe_name": "Improper Input Validation",
+  "owasp": "A03:2021 Injection",
+  "description": "Detects direct use of user-supplied input (req.body, req.params, req.query, request.form, request.args) in database queries, file operations, or logic without validation or sanitization. Missing input validation is the root cause of injection, type confusion, and logic bypass vulnerabilities.",
+  "impact": "SQL injection, NoSQL injection, command injection, type confusion errors, application logic bypass, and data corruption. Unvalidated numeric inputs can cause NaN propagation, Infinity values, or integer overflow in financial calculations.",
+  "fix": "Validate all user input at the route handler boundary using a schema validation library (Joi, Zod, Yup, express-validator for JS; Pydantic, Marshmallow, WTForms for Python). Validate type, format, length, and range. Always check parseInt/Number results for NaN before use.",
+  "references": [
+    "https://cwe.mitre.org/data/definitions/20.html",
+    "https://owasp.org/Top10/A03_2021-Injection/",
+    "https://cheatsheetseries.owasp.org/cheatsheets/Input_Validation_Cheat_Sheet.html"
+  ],
+  "patterns": [
+    {
+      "id": "VS-014-01",
+      "language": "javascript",
+      "description": "Request body/params/query used directly in database query methods",
+      "match": {
+        "type": "regex",
+        "pattern": "\\.(find|findOne|findById|update|updateOne|updateMany|delete|deleteOne|deleteMany|insertOne|insertMany|aggregate|where|query|execute|raw)\\s*\\([^)]*req\\.(body|params|query)\\b",
+        "flags": ""
+      },
+      "exclude": {
+        "in_comment": true,
+        "line_patterns": [
+          "\\bvalidat",
+          "\\bsanitiz",
+          "\\bschema\\b",
+          "\\bjoi\\b",
+          "\\bzod\\b",
+          "\\byup\\b",
+          "express-validator",
+          "\\bcheck\\s*\\(",
+          "\\bparam\\s*\\(",
+          "\\bbody\\s*\\("
+        ]
+      },
+      "confidence": 0.75
+    },
+    {
+      "id": "VS-014-02",
+      "language": "javascript",
+      "description": "Express POST/PUT/PATCH route handler without validation middleware in chain",
+      "match": {
+        "type": "regex",
+        "pattern": "(app|router)\\.(post|put|patch)\\s*\\(\\s*['\"`][/]?(?:api[/])?(?:login|signin|signup|register|auth|pay|checkout|transfer|admin|users?|account|profile)['\"`]\\s*,\\s*(async\\s+)?(?:function|\\()",
+        "flags": "i"
+      },
+      "exclude": {
+        "in_comment": true,
+        "line_patterns": [
+          "\\bvalidat",
+          "\\bjoi\\b",
+          "\\bzod\\b",
+          "\\byup\\b",
+          "express-validator",
+          "celebrate",
+          "checkSchema",
+          "\\bcheck\\s*\\(",
+          "\\bparam\\s*\\(",
+          "\\bbody\\s*\\(",
+          "middleware",
+          "authenticate",
+          "auth\\s*,"
+        ]
+      },
+      "confidence": 0.65
+    },
+    {
+      "id": "VS-014-03",
+      "language": "python",
+      "description": "Flask/Django request data used directly without validation",
+      "match": {
+        "type": "regex",
+        "pattern": "(?:cursor\\.execute|session\\.execute|db\\.execute|query|filter|filter_by)\\s*\\([^)]*request\\.(?:form|args|values|json|data)\\b",
+        "flags": ""
+      },
+      "exclude": {
+        "in_comment": true,
+        "line_patterns": [
+          "\\bvalidat",
+          "\\bsanitiz",
+          "\\bschema\\b",
+          "\\bpydantic\\b",
+          "\\bmarshmallow\\b",
+          "\\bwtforms\\b",
+          "\\bserializer\\b",
+          "\\bclean\\b"
+        ]
+      },
+      "confidence": 0.75
+    },
+    {
+      "id": "VS-014-04",
+      "language": "javascript",
+      "description": "parseInt or Number on request params without NaN check",
+      "match": {
+        "type": "regex",
+        "pattern": "(?:parseInt|Number|parseFloat)\\s*\\(\\s*req\\.(?:params|query|body)\\.",
+        "flags": ""
+      },
+      "exclude": {
+        "in_comment": true,
+        "line_patterns": [
+          "isNaN",
+          "Number\\.isNaN",
+          "Number\\.isFinite",
+          "Number\\.isInteger",
+          "\\|\\|\\s*\\d",
+          "\\?\\?\\s*\\d",
+          "\\|\\|\\s*'",
+          "\\|\\|\\s*\"",
+          "\\bvalidat",
+          "\\bzod\\b",
+          "\\bjoi\\b"
+        ]
+      },
+      "confidence": 0.75
+    }
+  ]
+}

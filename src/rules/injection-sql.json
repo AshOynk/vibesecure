@@ -1,0 +1,111 @@
+{
+  "id": "VS-002",
+  "name": "SQL Injection",
+  "severity": "critical",
+  "cwe": "CWE-89",
+  "cwe_name": "Improper Neutralization of Special Elements used in an SQL Command",
+  "owasp": "A03:2021 Injection",
+  "description": "Detects SQL queries constructed by string concatenation, template literals, or format strings with unsanitized user input. These patterns allow attackers to manipulate query logic, exfiltrate data, or escalate privileges.",
+  "impact": "Full database compromise including data exfiltration, data modification, authentication bypass, and in some configurations remote code execution via xp_cmdshell or COPY FROM PROGRAM.",
+  "fix": "Use parameterized queries or prepared statements exclusively. In JavaScript use placeholders (?) with query libraries. In Python use parameterized execute() with tuple arguments. Never interpolate user input into SQL strings.",
+  "references": [
+    "https://cwe.mitre.org/data/definitions/89.html",
+    "https://owasp.org/Top10/A03_2021-Injection/",
+    "https://cheatsheetseries.owasp.org/cheatsheets/SQL_Injection_Prevention_Cheat_Sheet.html",
+    "https://cheatsheetseries.owasp.org/cheatsheets/Query_Parameterization_Cheat_Sheet.html"
+  ],
+  "patterns": [
+    {
+      "id": "VS-002-01",
+      "language": "javascript",
+      "description": "SQL query built with JavaScript template literal interpolation",
+      "match": {
+        "type": "regex",
+        "pattern": "`\\s*(SELECT\\s+.*\\s+FROM\\s|INSERT\\s+INTO\\s|UPDATE\\s+\\S+\\s+SET\\s|DELETE\\s+FROM\\s|DROP\\s+TABLE|ALTER\\s+TABLE|CREATE\\s+TABLE|REPLACE\\s+INTO|MERGE\\s+INTO)[^`]*\\$\\{",
+        "flags": "i"
+      },
+      "exclude": {
+        "in_comment": true,
+        "in_test_file": false,
+        "line_patterns": [
+          "\\.query\\(\\s*['\"`].*\\?\\s*[,'\"`]",
+          "\\.prepare\\(",
+          "\\$\\d+",
+          "eslint-disable",
+          "nosec",
+          "escapeSQL",
+          "escape\\(",
+          "sanitize",
+          "\\$\\{table",
+          "\\$\\{tableName"
+        ]
+      },
+      "confidence": 0.90
+    },
+    {
+      "id": "VS-002-02",
+      "language": "javascript",
+      "description": "SQL query built with JavaScript string concatenation",
+      "match": {
+        "type": "regex",
+        "pattern": "['\"]\\s*(SELECT\\s+.*\\s+FROM\\s|INSERT\\s+INTO\\s|UPDATE\\s+\\S+\\s+SET\\s|DELETE\\s+FROM\\s|DROP\\s+TABLE|ALTER\\s+TABLE).*['\"]\\s*\\+\\s*[a-zA-Z_]",
+        "flags": "i"
+      },
+      "exclude": {
+        "in_comment": true,
+        "in_test_file": false,
+        "line_patterns": [
+          "\\.query\\(\\s*['\"`].*\\?\\s*[,'\"`]",
+          "\\.prepare\\(",
+          "\\$\\d+",
+          "eslint-disable",
+          "nosec"
+        ]
+      },
+      "confidence": 0.90
+    },
+    {
+      "id": "VS-002-03",
+      "language": "python",
+      "description": "SQL query built with Python f-string interpolation",
+      "match": {
+        "type": "regex",
+        "pattern": "f['\"]\\s*(SELECT|INSERT|UPDATE|DELETE|DROP|ALTER)\\s[^'\"]*\\{[^}]+\\}",
+        "flags": "i"
+      },
+      "exclude": {
+        "in_comment": true,
+        "in_test_file": false,
+        "line_patterns": [
+          "\\.execute\\(.*,\\s*\\(",
+          "\\.execute\\(.*,\\s*\\[",
+          "\\.execute\\(.*,\\s*\\{",
+          "# nosec",
+          "# noqa"
+        ]
+      },
+      "confidence": 0.92
+    },
+    {
+      "id": "VS-002-04",
+      "language": "python",
+      "description": "SQL query built with Python % string formatting (non-parameterized)",
+      "match": {
+        "type": "regex",
+        "pattern": "['\"]\\s*(SELECT|INSERT|UPDATE|DELETE|DROP|ALTER)\\s[^'\"]*%s[^'\"]*['\"]\\s*%\\s*[^(]",
+        "flags": "i"
+      },
+      "exclude": {
+        "in_comment": true,
+        "in_test_file": false,
+        "line_patterns": [
+          "\\.execute\\(.*%s.*,\\s*\\(",
+          "\\.execute\\(.*%s.*,\\s*\\[",
+          "# nosec",
+          "# noqa"
+        ]
+      },
+      "confidence": 0.88
+    }
+  ]
+}

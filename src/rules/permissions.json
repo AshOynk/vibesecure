@@ -1,0 +1,102 @@
+{
+  "id": "VS-019",
+  "name": "Permissive File Permissions",
+  "severity": "low",
+  "cwe": "CWE-732",
+  "cwe_name": "Incorrect Permission Assignment for Critical Resource",
+  "owasp": "A01:2021 Broken Access Control",
+  "description": "File operations use overly permissive modes such as 777 (rwxrwxrwx) or 666 (rw-rw-rw-), granting read, write, or execute access to all users on the system. This can expose sensitive files to unauthorized modification or disclosure.",
+  "impact": "World-readable or world-writable files can be read or tampered with by any user on the system. Attackers with local access can steal credentials from config files, inject malicious code into scripts, or modify application data. In containerized environments, permissive modes can break out of intended isolation boundaries.",
+  "fix": "Use the least permissive file mode necessary. For most application files, 0o644 (owner read/write, group/other read-only) or 0o600 (owner read/write only) is appropriate. For executables, use 0o755 or 0o700. Never use 777 or 666 in production code. Review file permissions as part of security audits.",
+  "references": [
+    "https://cwe.mitre.org/data/definitions/732.html",
+    "https://owasp.org/Top10/A01_2021-Broken_Access_Control/"
+  ],
+  "patterns": [
+    {
+      "id": "VS-019-01",
+      "language": "all",
+      "description": "chmod 777 or 0o777 — grants full read/write/execute to all users",
+      "match": {
+        "type": "regex",
+        "pattern": "(?:chmod\\s+(?:[-R]*\\s+)?0?777|0o777|0x1ff|permissions?.*0?777)",
+        "flags": "i"
+      },
+      "exclude": {
+        "in_comment": false,
+        "in_test_file": true,
+        "line_patterns": [
+          "example",
+          "documentation",
+          "never do this",
+          "bad practice",
+          "don't use"
+        ]
+      },
+      "confidence": 0.9
+    },
+    {
+      "id": "VS-019-02",
+      "language": "all",
+      "description": "World-readable/writable file mode 0666 or 0o666",
+      "match": {
+        "type": "regex",
+        "pattern": "(?:chmod\\s+(?:[-R]*\\s+)?0?666|0o666|0x1b6|permissions?.*0?666|mode\\s*[:=]\\s*['\"]?0?666)",
+        "flags": "i"
+      },
+      "exclude": {
+        "in_comment": false,
+        "in_test_file": true,
+        "line_patterns": [
+          "example",
+          "documentation",
+          "never do this",
+          "bad practice",
+          "don't use",
+          "umask"
+        ]
+      },
+      "confidence": 0.8
+    },
+    {
+      "id": "VS-019-03",
+      "language": "python",
+      "description": "os.chmod with overly permissive mode (0o777, 0o766, 0o776, 0o666)",
+      "match": {
+        "type": "regex",
+        "pattern": "os\\.chmod\\s*\\(.*(?:0o?7[67]{2}|0o?666|0x1ff|0x1b6|stat\\.S_IRWXU\\s*\\|\\s*stat\\.S_IRWXG\\s*\\|\\s*stat\\.S_IRWXO)",
+        "flags": "i"
+      },
+      "exclude": {
+        "in_comment": false,
+        "in_test_file": true,
+        "line_patterns": [
+          "example",
+          "documentation",
+          "never do this"
+        ]
+      },
+      "confidence": 0.9
+    },
+    {
+      "id": "VS-019-04",
+      "language": "javascript",
+      "description": "fs.chmod or fs.writeFile with overly permissive mode (0o777, 0o766, 0o776, 0o666)",
+      "match": {
+        "type": "regex",
+        "pattern": "fs(?:Promises?)?\\.(?:chmod|chmodSync|writeFile|writeFileSync|open|openSync|mkdir|mkdirSync)\\s*\\(.*(?:0o?7[67]{2}|0o?666|0x1ff|0x1b6)",
+        "flags": "i"
+      },
+      "exclude": {
+        "in_comment": false,
+        "in_test_file": true,
+        "line_patterns": [
+          "example",
+          "documentation",
+          "never do this"
+        ]
+      },
+      "confidence": 0.9
+    }
+  ]
+}

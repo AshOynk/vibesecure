@@ -1,0 +1,23 @@
+{
+  "name": "flask",
+  "description": "Flask micro web framework",
+  "security_patterns": {
+    "csrf": "No CSRF by default — needs Flask-WTF or CSRFProtect",
+    "sql": "No ORM by default — needs SQLAlchemy",
+    "xss": "Jinja2 auto-escapes in templates",
+    "auth": "No auth by default — needs Flask-Login"
+  },
+  "common_vulnerabilities": {
+    "no_csrf": "No CSRFProtect() or Flask-WTF used",
+    "debug_true": "app.run(debug=True) in production",
+    "secret_hardcoded": "app.secret_key = 'hardcoded-string'",
+    "safe_filter": "{{ var|safe }} or Markup(user_input)",
+    "raw_sql": "db.engine.execute(f'SELECT {input}')",
+    "no_rate_limit": "No Flask-Limiter on auth endpoints"
+  },
+  "safe_patterns": {
+    "csrf_protect": "CSRFProtect(app)",
+    "env_secret": "app.secret_key = os.environ.get('SECRET_KEY')",
+    "parameterised": "db.session.execute(text('... WHERE id = :id'), {'id': uid})"
+  }
+}

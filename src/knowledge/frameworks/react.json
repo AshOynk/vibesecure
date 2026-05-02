@@ -1,0 +1,20 @@
+{
+  "name": "react",
+  "description": "React UI library",
+  "security_patterns": {
+    "xss_safe": "JSX auto-escapes by default",
+    "xss_unsafe": "dangerouslySetInnerHTML bypasses escaping",
+    "env_exposure": "REACT_APP_ env vars are bundled into client code"
+  },
+  "common_vulnerabilities": {
+    "dangerous_html": "dangerouslySetInnerHTML with user-controlled content",
+    "href_javascript": "href={'javascript:' + userInput} — XSS via protocol",
+    "client_secrets": "REACT_APP_SECRET_KEY exposed in bundle",
+    "eval_jsx": "Using eval() in event handlers"
+  },
+  "safe_patterns": {
+    "dompurify": "DOMPurify.sanitize(html) before dangerouslySetInnerHTML",
+    "text_content": "Use {userInput} in JSX (auto-escaped)",
+    "url_validation": "Validate URLs start with https:// before href"
+  }
+}

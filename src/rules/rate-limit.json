@@ -1,0 +1,91 @@
+{
+  "id": "VS-011",
+  "name": "Missing Rate Limiting",
+  "severity": "medium",
+  "cwe": "CWE-307",
+  "cwe_name": "Improper Restriction of Excessive Authentication Attempts",
+  "owasp": "A07:2021 Identification and Authentication Failures",
+  "description": "Detects login, authentication, and payment endpoints that lack rate limiting middleware. Without rate limiting, attackers can perform brute-force password attacks, credential stuffing, or abuse payment endpoints with automated requests.",
+  "impact": "Account takeover via brute-force attacks, credential stuffing at scale, payment fraud through automated transaction attempts, and denial-of-service through resource exhaustion on expensive auth/payment operations.",
+  "fix": "Apply rate limiting middleware to all authentication and payment endpoints. In Express, use express-rate-limit or similar middleware. In Django/Flask, use django-ratelimit or flask-limiter decorators. Set conservative limits (e.g., 5 login attempts per minute per IP).",
+  "references": [
+    "https://cwe.mitre.org/data/definitions/307.html",
+    "https://owasp.org/Top10/A07_2021-Identification_and_Authentication_Failures/",
+    "https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html"
+  ],
+  "patterns": [
+    {
+      "id": "VS-011-01",
+      "language": "javascript",
+      "description": "Login/auth POST route without rate-limit middleware",
+      "match": {
+        "type": "regex",
+        "pattern": "(app|router)\\.(post|all)\\s*\\(\\s*['\"`][^'\"]*\\b(login|auth|signin|sign-in|sign_in|signup|sign-up|sign_up|authenticate|session)\\b[^'\"]*['\"`]",
+        "flags": "i"
+      },
+      "exclude": {
+        "in_comment": true,
+        "line_patterns": [
+          "rateLimit",
+          "rate_limit",
+          "rateLimiter",
+          "express-rate-limit",
+          "rate-limit",
+          "limiter",
+          "throttle",
+          "slowDown",
+          "brute"
+        ]
+      },
+      "confidence": 0.75
+    },
+    {
+      "id": "VS-011-02",
+      "language": "python",
+      "description": "Login view without rate limiting decorator",
+      "match": {
+        "type": "regex",
+        "pattern": "def\\s+(login|authenticate|signin|sign_in|signup|sign_up|auth)\\s*\\(",
+        "flags": "i"
+      },
+      "exclude": {
+        "in_comment": true,
+        "line_patterns": [
+          "ratelimit",
+          "rate_limit",
+          "@limiter",
+          "throttle",
+          "@login_required",
+          "RateThrottle",
+          "flask_limiter",
+          "django_ratelimit"
+        ]
+      },
+      "confidence": 0.75
+    },
+    {
+      "id": "VS-011-03",
+      "language": "javascript",
+      "description": "Payment/checkout API route without rate limiting",
+      "match": {
+        "type": "regex",
+        "pattern": "(app|router)\\.(post|all)\\s*\\(\\s*['\"`][^'\"]*\\b(payment|checkout|charge|purchase|subscribe|billing|pay|transaction)\\b[^'\"]*['\"`]",
+        "flags": "i"
+      },
+      "exclude": {
+        "in_comment": true,
+        "line_patterns": [
+          "rateLimit",
+          "rate_limit",
+          "rateLimiter",
+          "express-rate-limit",
+          "rate-limit",
+          "limiter",
+          "throttle",
+          "slowDown"
+        ]
+      },
+      "confidence": 0.75
+    }
+  ]
+}

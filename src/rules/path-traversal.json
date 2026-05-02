@@ -1,0 +1,110 @@
+{
+  "id": "VS-013",
+  "name": "Path Traversal",
+  "severity": "medium",
+  "cwe": "CWE-22",
+  "cwe_name": "Improper Limitation of a Pathname to a Restricted Directory",
+  "owasp": "A01:2021 Broken Access Control",
+  "description": "Detects file system operations that incorporate user-controlled input (req.params, req.query, req.body, request.args, request.form) without proper sanitization. Attackers can use ../ sequences to escape intended directories and access arbitrary files.",
+  "impact": "Reading sensitive files (/etc/passwd, .env, private keys), overwriting configuration or application files, exfiltrating source code, and in some cases achieving remote code execution by writing to executable paths.",
+  "fix": "Always resolve the final path and verify it falls within the intended directory using path.resolve() followed by a startsWith() check against the base directory. Use path.normalize() to collapse traversal sequences before validation. In Python, use os.path.realpath() and verify the prefix.",
+  "references": [
+    "https://cwe.mitre.org/data/definitions/22.html",
+    "https://owasp.org/Top10/A01_2021-Broken_Access_Control/",
+    "https://cheatsheetseries.owasp.org/cheatsheets/Input_Validation_Cheat_Sheet.html"
+  ],
+  "patterns": [
+    {
+      "id": "VS-013-01",
+      "language": "javascript",
+      "description": "path.join or path.resolve with unsanitized user input from request",
+      "match": {
+        "type": "regex",
+        "pattern": "path\\.(join|resolve)\\s*\\([^)]*(?:req\\.(?:params|query|body|headers)\\[|req\\.(?:params|query|body)\\.)",
+        "flags": ""
+      },
+      "exclude": {
+        "in_comment": true,
+        "line_patterns": [
+          "path\\.normalize",
+          "realpath",
+          "startsWith\\s*\\(",
+          "sanitize",
+          "whitelist",
+          "allowedPaths",
+          "replace\\s*\\(\\s*['\"`]\\.\\.[\\\\/]"
+        ]
+      },
+      "confidence": 0.80
+    },
+    {
+      "id": "VS-013-02",
+      "language": "javascript",
+      "description": "fs.readFile or fs.writeFile with user-controlled path",
+      "match": {
+        "type": "regex",
+        "pattern": "fs\\.(readFile|readFileSync|writeFile|writeFileSync|createReadStream|createWriteStream|access|stat|unlink|rm|rmdir|mkdir)\\s*\\([^)]*(?:req\\.(?:params|query|body)\\.|req\\.(?:params|query|body)\\[)",
+        "flags": ""
+      },
+      "exclude": {
+        "in_comment": true,
+        "line_patterns": [
+          "path\\.normalize",
+          "realpath",
+          "startsWith\\s*\\(",
+          "sanitize",
+          "whitelist",
+          "allowedPaths"
+        ]
+      },
+      "confidence": 0.85
+    },
+    {
+      "id": "VS-013-03",
+      "language": "python",
+      "description": "open() or os.path.join with user-controlled input from request",
+      "match": {
+        "type": "regex",
+        "pattern": "(?:open|os\\.path\\.join)\\s*\\([^)]*(?:request\\.(?:args|form|values|json|files|data)\\[|request\\.(?:args|form|values|json)\\.get)",
+        "flags": ""
+      },
+      "exclude": {
+        "in_comment": true,
+        "line_patterns": [
+          "os\\.path\\.realpath",
+          "os\\.path\\.abspath",
+          "secure_filename",
+          "sanitize",
+          "startswith\\s*\\(",
+          "whitelist",
+          "allowed_paths",
+          "safe_join"
+        ]
+      },
+      "confidence": 0.80
+    },
+    {
+      "id": "VS-013-04",
+      "language": "all",
+      "description": "URL parameter or user input concatenated directly into file path",
+      "match": {
+        "type": "regex",
+        "pattern": "(?:readFile|writeFile|open|fopen)\\s*\\([^)]*\\+\\s*(?:req\\.|request\\.|params\\[|query\\[|args\\[|\\$_(?:GET|POST|REQUEST)\\[)",
+        "flags": "i"
+      },
+      "exclude": {
+        "in_comment": true,
+        "line_patterns": [
+          "normalize",
+          "realpath",
+          "sanitize",
+          "startsWith",
+          "startswith",
+          "whitelist",
+          "basename"
+        ]
+      },
+      "confidence": 0.80
+    }
+  ]
+}
